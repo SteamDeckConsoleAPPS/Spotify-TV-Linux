@@ -167,7 +167,7 @@ async function launch() {
     if (captureAfter !== null) setTimeout(async () => {
       if (window.isDestroyed()) return;
       try {
-        const image = await window.capturePage();
+        const image = await (remote && !remote.webContents.isDestroyed() ? remote.webContents : window.webContents).capturePage();
         storage.writePrivate(path.join(directory, 'visual-proof.png'), image.toPNG());
         record('CAPTURE_SAVED');
       } catch { record('CAPTURE_FAILED'); }
