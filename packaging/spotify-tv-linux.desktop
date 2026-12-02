@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Spotify TV Linux
+Comment=Independent TV and controller interface for Linux
+Exec=spotify-tv-linux
+Icon=spotify-tv-linux
+Categories=AudioVideo;Audio;Music;
+Terminal=false
+StartupWMClass=spotify-tv-linux

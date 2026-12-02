@@ -1,0 +1,70 @@
+#!/bin/sh
+set -eu
+umask 077
+case "$0" in */*) base=${0%/*} ;; *) base=. ;; esac
+APPDIR=$(CDPATH= cd -- "$base" && pwd)
+RUNTIME="$APPDIR/opt/electron/electron"
+APP="$APPDIR/opt/spotify-tv"
+unset ELECTRON_RUN_AS_NODE
+
+if [ "${1:-}" = --help ]; then
+    printf '%s\n' 'Spotify TV Linux preview' \
+      '  --fullscreen  Open in fullscreen (automatic in Steam Gaming Mode).' \
+      '  --check       Check the bundled runtime and public files without a window or network.' \
+      'If FUSE is unavailable, run this AppImage with --appimage-extract-and-run.' \
+      'The Chromium sandbox remains enabled. Startup errors are stored privately in the XDG state directory.'
+    exit 0
+fi
+
+# This path starts the bundled runtime without Chromium, a display, a user
+# profile or network. The host checks only the packaged public resources.
+if [ "${1:-}" = --check ]; then
+    export ELECTRON_RUN_AS_NODE=1
+    exec "$RUNTIME" "$APP/src/host/main.cjs" --check
+fi
+
+case "${XDG_STATE_HOME:-}" in
+    /*) state_base=$XDG_STATE_HOME ;;
+    *) state_base=${HOME:?HOME is required}/.local/state ;;
+esac
+state="$state_base/spotify-tv-linux"
+if [ -L "$state" ]; then
+    printf '%s\n' 'SPOTIFY_TV_UNSAFE_STATE_DIRECTORY' >&2
+    exit 73
+fi
+mkdir -p -- "$state"
+chmod 700 -- "$state"
+log="$state/startup.log"
+if [ -L "$log" ]; then
+    printf '%s\n' 'SPOTIFY_TV_UNSAFE_STARTUP_LOG' >&2
+    exit 73
+fi
+: > "$log"
+chmod 600 -- "$log"
+fail() {
+    printf '%s\n' "$1" >> "$log"
+    printf '%s\n' "$1" >&2
+}
+if [ -n "${DISPLAY:-}" ]; then
+    backend=x11
+elif [ -n "${WAYLAND_DISPLAY:-}" ] && [ -n "${XDG_RUNTIME_DIR:-}" ]; then
+    backend=wayland
+else
+    fail 'SPOTIFY_TV_NO_DISPLAY: Start from a graphical desktop or Steam Gaming Mode.'
+    exit 78
+fi
+
+# Keep the Chromium sandbox enabled. In particular, never silently retry with
+# --no-sandbox or change permissions on the host's sandbox configuration.
+status=0
+if [ "${SteamGamepadUI:-}" = 1 ] || [ -n "${GAMESCOPE_WAYLAND_DISPLAY:-}" ]; then
+    set -- --fullscreen "$@"
+fi
+"$RUNTIME" "$APP" --ozone-platform="$backend" "$@" 2>> "$log" || status=$?
+if [ "$status" -ne 0 ]; then
+    fail "SPOTIFY_TV_STARTUP_FAILED: exit $status. See the private startup.log in your XDG state directory."
+    if LC_ALL=C grep -Eiq 'No usable sandbox|SUID sandbox helper|Failed to move to new namespace|unprivileged_userns|Operation not permitted.*namespace' "$log"; then
+        fail 'SPOTIFY_TV_SANDBOX_UNAVAILABLE: Chromium user namespaces must be supported by this Linux session. The sandbox was not disabled.'
+    fi
+fi
+exit "$status"

@@ -1,0 +1,39 @@
+name: Preview checks and AppImage
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run test:packaging
+      - run: npm run check
+  appimage:
+    needs: test
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libasound2 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libgbm1 libgtk-3-0 libnss3 libxss1 libxtst6 desktop-file-utils
+      - run: npm run build:appimage
+        env:
+          SOURCE_REVISION: ${{ github.sha }}
+      - name: Extracted headless startup check
+        run: ./dist/Spotify-TV-Linux-*-x86_64.AppImage --appimage-extract-and-run --check
+      - uses: actions/upload-artifact@v4
+        with:
+          name: spotify-tv-linux-x86_64-preview
+          path: dist/*
+          if-no-files-found: error

@@ -1,0 +1,35 @@
+{
+  "electron": {
+    "version": "44.8.0",
+    "filename": "electron-v44.8.0-linux-x64.zip",
+    "url": "https://github.com/electron/electron/releases/download/v44.8.0/electron-v44.8.0-linux-x64.zip",
+    "sha256": "926679355f8bf8d521fc6e1a2dc1c71f11cf176a3a1444f9afbd9e1cdfeddb11"
+  },
+  "appimagetool": {
+    "filename": "appimagetool-x86_64.AppImage",
+    "url": "https://api.github.com/repos/AppImage/appimagetool/releases/assets/715388534",
+    "sha256": "e8c1169c4af66c3184d7ee110713d4be04befe671fa358e2c1591ee840553b03"
+  },
+  "runtime": {
+    "filename": "runtime-x86_64",
+    "url": "https://api.github.com/repos/AppImage/type2-runtime/releases/assets/657374641",
+    "sha256": "617aa77314d57c8b8e4fae9c3f0b35af7b30d5529cb69e98f64f92510ed98a46"
+  },
+  "runtimeSources": [
+    {
+      "filename": "type2-runtime-fedfad51.tar.gz",
+      "url": "https://codeload.github.com/AppImage/type2-runtime/tar.gz/fedfad51acc2860b2916a1eef32ba4a500ff31ef",
+      "sha256": "e27ea3c837e9c660e1a9a2993b673ae93bbb53077330efba8654031e302d4e8e"
+    },
+    {
+      "filename": "fuse-3.15.0.tar.xz",
+      "url": "https://github.com/libfuse/libfuse/releases/download/fuse-3.15.0/fuse-3.15.0.tar.xz",
+      "sha256": "70589cfd5e1cff7ccd6ac91c86c01be340b227285c5e200baa284e401eea2ca0"
+    },
+    {
+      "filename": "squashfuse-0.5.2.tar.gz",
+      "url": "https://github.com/vasi/squashfuse/archive/0.5.2.tar.gz",
+      "sha256": "db0238c5981dabbd80ee09ae15387f390091668ca060a7bc38047912491443d3"
+    }
+  ]
+}
