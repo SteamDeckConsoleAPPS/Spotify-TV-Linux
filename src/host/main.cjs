@@ -9,10 +9,12 @@ const { installLinuxPlatformShim } = require('./platform-shim.cjs');
 const { installGamepadInput } = require('./gamepad-input.cjs');
 const { installPairingEntry } = require('./pairing-entry.cjs');
 const REQUIRED = ['setup.html','setup.js','setup.css','setup-preload.cjs','remote-preload.cjs','platform-shim.cjs','gamepad-input.cjs','pairing-entry.cjs'];
-function check() {
+function check({ appPath = path.resolve(__dirname, '../..') } = {}) {
   const files = REQUIRED.map(name => ({ name, present: fs.existsSync(path.join(__dirname, name)) }));
-  const ready = files.every(file => file.present);
-  return { schemaVersion: 1, status: ready ? 'ready' : 'failed', code: ready ? 'HOST_FILES_READY' : 'HOST_FILES_MISSING', readyFor: 'setup', credentialBundled: false, logicalViewport: { width: 1280, height: 720 }, files };
+  // Presence is stat-only: headless checks never read a bundled credential.
+  const bundled = storage.inspectBundledBootstrap(path.join(appPath, 'bundled-bootstrap.html'));
+  const ready = files.every(file => file.present) && bundled !== 'invalid';
+  return { schemaVersion: 1, status: ready ? 'ready' : 'failed', code: bundled === 'invalid' ? 'BUNDLED_BOOTSTRAP_INVALID' : ready ? 'HOST_FILES_READY' : 'HOST_FILES_MISSING', readyFor: 'setup', credentialBundled: bundled === 'present', logicalViewport: { width: 1280, height: 720 }, files };
 }
 function captureDelay(args) {
   const found = args.find(arg => arg.startsWith('--capture-after-ms='));
@@ -76,7 +78,7 @@ async function launch() {
       if (!path.isAbsolute(file)) throw new Error('IMPORT_PATH_INVALID');
       storage.importBootstrap(directory, storage.readFile(file, policy.MAX_BOOTSTRAP));
     }
-    entry = storage.loadBootstrap(directory);
+    entry = storage.loadBootstrapOrBundle(directory, path.join(app.getAppPath(), 'bundled-bootstrap.html'));
     await app.whenReady();
     const identity = storage.loadIdentity(directory);
     const metadata = {

@@ -25,7 +25,11 @@ If the system does not provide usable FUSE support, use the AppImage runtime's e
 
 The Chromium sandbox remains enabled. The host needs a Linux desktop environment, its shared-library dependencies and support for the runtime's sandbox/user namespaces. Do not select Proton for this native Linux build.
 
-## Local bootstrap import
+## Private preview and source builds
+
+The private AppImage includes the TV application bootstrap and opens Spotify TV directly. It contains no personal account session, cookies or user tokens. Choose **Log in** and **Log in with code** to pair your own account.
+
+The following import steps apply to ordinary source builds without the private bootstrap.
 
 1. Open the application. The local setup screen does not open a Spotify account flow automatically.
 2. Select **Import TV bootstrap** and choose your own local bootstrap HTML file.
@@ -34,7 +38,7 @@ The Chromium sandbox remains enabled. The host needs a Linux desktop environment
 
 The import accepts the expected official HTTPS Spotify TV endpoint for `platform=webos4plus`, including the required application fragment. A general web page, device package or arbitrary URL is not the expected input.
 
-The repository and AppImage contain no bootstrap or TV application authorization. QR/PIN sign-in, a personalized Home/catalog and session persistence after restart were verified in the private development trial. The public package's checks use a fresh setup. A complete fresh-package account test, music playback and SteamOS hardware behavior remain unverified.
+The repository contains no bootstrap or TV application authorization. The private release bundles only the application bootstrap. QR/PIN sign-in, a personalized Home/catalog and session persistence after restart were verified in the private development trial. Package checks use isolated state and do not inherit the development account. A complete fresh-package account test, music playback and SteamOS hardware behavior remain unverified.
 
 The imported endpoint and browser state are local to:
 
@@ -79,3 +83,13 @@ The AppImage and accompanying build/checksum information are written to `dist/`.
 ## Useful issue reports
 
 Include the application version, distribution, CPU architecture, desktop/session type, launch mode and exact non-sensitive error code. State whether the failure occurs in setup, before sign-in or during a user-started playback attempt. Never include a bootstrap fragment, token, QR/pairing code, cookies, browser profile or raw account/network capture.
+
+## Build a private presetup package
+
+For a private build, supply an authorized local bootstrap file to the builder. The file is staged only in the package, never added to source control.
+
+```sh
+TV_BOOTSTRAP_FILE=/absolute/path/to/spotify-bootstrap.html npm run build:appimage
+```
+
+The build metadata records whether a bootstrap is included. It does not record its contents or private source path. Keep such packages private.

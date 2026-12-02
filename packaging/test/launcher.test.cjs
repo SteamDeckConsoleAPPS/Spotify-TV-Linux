@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const cp = require('node:child_process');
-const { APP_FILES, stageApp } = require('../stage-app.cjs');
+const { APP_FILES, SOURCE_FILES, readBootstrap, stageApp } = require('../stage-app.cjs');
 const ROOT = path.resolve(__dirname, '../..');
 
 function fixture(t) {
@@ -94,4 +94,38 @@ test('actual staged host resolves its require graph and every setup resource wit
   } }
   collect(destination);
   assert.deepEqual(actual.sort(), [...APP_FILES, 'package.json', 'package-manifest.json'].sort());
+});
+test('explicit private bootstrap staging canonicalizes only authorized frontend startup and reports truthful artifact metadata', t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'spotify-private-package-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const input = path.join(root, 'authorized.html'), dest = path.join(root, 'private-app');
+  const url = 'https://api-partner.spotify.com/tvapp?platform=webos4plus#synthetic-test-authorization';
+  fs.writeFileSync(input, `<p>not copied</p><script>location.href='${url}';</script><script>throw new Error('never execute')</script>`, { mode: 0o600 });
+  const manifest = stageApp({ destination: dest, bootstrapFile: input });
+  const staged = fs.readFileSync(path.join(dest, 'bundled-bootstrap.html'), 'utf8');
+  assert.equal(staged, `<script>location.href='${url}';</script>\n`);
+  assert.equal(manifest.credentialFree, false); assert.equal(manifest.bootstrapIncluded, true);
+  assert.equal(manifest.containsAccountSession, false);
+  assert.ok(manifest.files.find(file => file.path === 'bundled-bootstrap.html'));
+  assert.ok(SOURCE_FILES.every(file => !file.endsWith('bundled-bootstrap.html')));
+  assert.doesNotMatch(JSON.stringify(manifest), /synthetic-test-authorization|authorized\.html|not copied/);
+});
+test('private bootstrap input rejects links, directories, foreign frontends and oversized files without exposing input details', t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'spotify-private-input-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const input = path.join(root, 'private-name.html'), link = path.join(root, 'link');
+  fs.writeFileSync(input, '<script>location.href="https://example.com/#private-test-value";</script>');
+  fs.symlinkSync(input, link);
+  for (const filename of [input, link, root, 'relative.html']) {
+    assert.throws(() => readBootstrap(ROOT, filename), error => error.message === 'PACKAGE_BOOTSTRAP_INVALID');
+  }
+  fs.writeFileSync(input, 'x'.repeat(4097));
+  assert.throws(() => readBootstrap(ROOT, input), /^Error: PACKAGE_BOOTSTRAP_INVALID$/);
+});
+test('invalid optional bootstrap fails before creating a partial staged application', t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'spotify-private-invalid-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const destination = path.join(root, 'not-created');
+  assert.throws(() => stageApp({ destination, bootstrapFile: path.join(root, 'absent') }), /PACKAGE_BOOTSTRAP_INVALID/);
+  assert.equal(fs.existsSync(destination), false);
 });

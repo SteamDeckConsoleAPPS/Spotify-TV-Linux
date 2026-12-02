@@ -25,9 +25,9 @@ The interface is served dynamically by Spotify. This repository contains the Lin
 | Music playback | Not verified |
 | Steam Deck / SteamOS hardware | Not tested yet |
 
-The account results above belong to the private development session. The public package contains no session or authorization; its package checks use a fresh, credential-free setup.
+The account results above belong to the private development session. The private preview contains the TV application bootstrap, but no personal account session, cookies or user tokens. Sign in with your own account on each device.
 
-The preview needs **your own local TV bootstrap HTML file**. No bootstrap, application authorization, account session or device identity is included in the repository or release.
+**The private AppImage opens Spotify TV directly.** Its application bootstrap is included. The source repository contains no bootstrap credential; ordinary source builds still support local import.
 
 ## What is included
 
@@ -48,7 +48,7 @@ chmod +x Spotify-TV-Linux-0.1.0-preview.1-x86_64.AppImage
 ./Spotify-TV-Linux-0.1.0-preview.1-x86_64.AppImage
 ```
 
-On the setup screen, choose **Import TV bootstrap** and select your local file. Then choose **Open Spotify TV**. The application stores this import privately on your machine.
+The private preview opens the original Spotify TV interface. Choose **Log in**, then **Log in with code**, and scan the QR code or follow the displayed pairing instructions. Your account session stays on your device. Source builds without a bundled bootstrap show the import screen instead.
 
 [Setup instructions](docs/SETUP.md) cover Steam, fullscreen launch, systems without FUSE and the resource check. The AppImage is a native Linux application; it does not use Proton.
 

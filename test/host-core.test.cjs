@@ -87,3 +87,47 @@ test('optional screenshot is explicitly bounded, with no default capture or app 
   assert.equal(captureDelay([]),null);assert.equal(captureDelay(['--capture-after-ms=1000']),1000);
   for(const value of ['0','999','120001','1.2','NaN']) assert.throws(()=>captureDelay([`--capture-after-ms=${value}`]));
 });
+
+test('optional package bootstrap initializes only missing local configuration and remains owner-private',t=>{
+  const dir=temporary(t),configuration=path.join(dir,'config'),bundle=path.join(dir,'bundled-bootstrap.html');
+  fs.writeFileSync(bundle,bootstrap(ENTRY),{mode:0o444});
+  assert.equal(storage.inspectBundledBootstrap(bundle),'present');
+  assert.equal(storage.loadBootstrapOrBundle(configuration,bundle),ENTRY);
+  assert.equal(storage.loadBootstrap(configuration),ENTRY);
+  assert.equal(fs.statSync(path.join(configuration,'bootstrap.json')).mode&0o777,0o600);
+  const ownEntry=ENTRY.replace('OWNED_SYNTHETIC_FIXTURE','OWNED_LOCAL_IMPORT');
+  storage.importBootstrap(configuration,bootstrap(ownEntry));
+  assert.equal(storage.loadBootstrapOrBundle(configuration,bundle),ownEntry);
+  fs.chmodSync(bundle,0o644);fs.writeFileSync(bundle,'OWNED_MALFORMED_PACKAGE_VALUE');
+  assert.equal(storage.loadBootstrapOrBundle(configuration,bundle),ownEntry);
+});
+test('package fallback rejects malformed, symlink, writable and oversized files without persisting values',t=>{
+  const dir=temporary(t),bundle=path.join(dir,'bundled-bootstrap.html'),configuration=path.join(dir,'config');
+  assert.equal(storage.loadBootstrapOrBundle(configuration,bundle),null);
+  for(const body of ['OWNED_PRIVATE_MARKER','x'.repeat(4097)]) {
+    fs.writeFileSync(bundle,body,{mode:0o644});
+    assert.throws(()=>storage.loadBootstrapOrBundle(configuration,bundle),{code:'BUNDLED_BOOTSTRAP_INVALID'});
+    assert.equal(fs.existsSync(path.join(configuration,'bootstrap.json')),false);
+  }
+  fs.writeFileSync(bundle,bootstrap(ENTRY));fs.chmodSync(bundle,0o666);
+  assert.throws(()=>storage.loadBootstrapOrBundle(configuration,bundle),{code:'BUNDLED_BOOTSTRAP_INVALID'});
+  fs.chmodSync(bundle,0o644);const alias=path.join(dir,'alias.html');fs.symlinkSync(bundle,alias);
+  assert.throws(()=>storage.loadBootstrapOrBundle(configuration,alias),{code:'BUNDLED_BOOTSTRAP_INVALID'});
+});
+test('invalid local configuration is never silently replaced by the packaged credential',t=>{
+  const dir=temporary(t),bundle=path.join(dir,'bundled-bootstrap.html');
+  fs.writeFileSync(bundle,bootstrap(ENTRY),{mode:0o644});
+  const configuration=storage.privateDirectory(path.join(dir,'config'));
+  storage.writePrivate(path.join(configuration,'bootstrap.json'),'OWNED_INVALID_LOCAL');
+  assert.throws(()=>storage.loadBootstrapOrBundle(configuration,bundle),{code:'BOOTSTRAP_STORE_INVALID'});
+  assert.equal(fs.readFileSync(path.join(configuration,'bootstrap.json'),'utf8'),'OWNED_INVALID_LOCAL');
+});
+test('headless credentialBundled flag inspects package metadata only without reading its value',t=>{
+  const {check}=require('../src/host/main.cjs'),appPath=temporary(t),bundle=path.join(appPath,'bundled-bootstrap.html');
+  assert.equal(check({appPath}).credentialBundled,false);
+  fs.writeFileSync(bundle,'OWNED_VALUE_MUST_NOT_BE_READ',{mode:0o444});
+  const original=fs.readFileSync;
+  fs.readFileSync=()=>{throw new Error('PACKAGE_VALUE_READ_FORBIDDEN');};
+  try { const report=check({appPath});assert.equal(report.credentialBundled,true);assert.equal(report.status,'ready');assert.equal(JSON.stringify(report).includes('OWNED_VALUE'),false); }
+  finally {fs.readFileSync=original;}
+});

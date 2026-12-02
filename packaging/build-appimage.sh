@@ -112,8 +112,10 @@ libraries=sorted(set(re.findall(r'\(NEEDED\).*?\[(.*?)\]',needed)))
 data={'version':sys.argv[2],'sourceRevision':sys.argv[3],'architecture':'x86_64',
  'electronVersion':tooling['electron']['version'],'tooling':tooling,
  'minimumBinaryGlibc':'.'.join(map(str,glibc[-1])) if glibc else None,
- 'hostLibraries':libraries,'credentialFree':True,'originalWebAssetsIncluded':False,
+ 'hostLibraries':libraries,'originalWebAssetsIncluded':False,
  'steamDeckTested':False,'playbackVerified':False,'sandboxDisabledByDefault':False}
+staged=json.loads((appdir/'opt/spotify-tv/package-manifest.json').read_text())
+for key in ['credentialFree','bootstrapIncluded','containsAccountSession']: data[key]=staged[key]
 (appdir/'opt/spotify-tv/build-info.json').write_text(json.dumps(data,indent=2)+'\n')
 PY
 if command -v desktop-file-validate >/dev/null; then desktop-file-validate "$APPDIR/spotify-tv-linux.desktop"; fi
@@ -132,4 +134,10 @@ tar --sort=name --mtime="@$EPOCH" --owner=0 --group=0 --numeric-owner \
   -C "$WORK/runtime-sources" -c . | xz -T2 -3 > "$DIST/$NAME-runtime-sources.tar.xz"
 cp "$APPDIR/opt/spotify-tv/build-info.json" "$DIST/$NAME-build-info.json"
 (cd "$DIST" && sha256sum "$NAME.AppImage" "$NAME-runtime-sources.tar.xz" "$NAME-build-info.json" > "$NAME-SHA256SUMS")
+# A bootstrap-containing artifact is private and is not included in the source
+# archive. Never log the input's path or authorization value.
+if [[ -n ${TV_BOOTSTRAP_FILE:-} ]]; then
+    chmod 600 "$DIST/$NAME.AppImage" "$DIST/$NAME-build-info.json" "$DIST/$NAME-SHA256SUMS"
+    chmod 700 "$DIST/$NAME.AppImage"
+fi
 printf 'AppDir: %s\nAppImage: %s\n' "$APPDIR" "$DIST/$NAME.AppImage"

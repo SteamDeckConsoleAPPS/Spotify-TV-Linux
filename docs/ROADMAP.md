@@ -4,14 +4,14 @@ The objective is a usable TV/console experience on Linux and Steam Deck, with th
 
 | Milestone | State |
 | --- | --- |
-| Recover the genuine entry point and identify platform dependencies | Completed in private research; no authorization distributed |
+| Recover the genuine entry point and identify platform dependencies | Completed in private research; application bootstrap available in the private preview |
 | Render original welcome and Connect screens on Linux | Observed on the development host |
 | QR/PIN sign-in and personalized Home/catalog | Verified in the private Linux trial |
 | Preserve sign-in after application restart | Verified in that trial |
 | Local bootstrap import and Linux platform adapter | Implemented |
 | Standard controller translation | Implemented; simulated-controller tests pass |
 | Native Linux x86_64 AppImage packaging | Preview build path |
-| Complete account test from a fresh public package | Pending |
+| Complete account test from a fresh released package | Pending |
 | Music playback through the original TV player | Pending |
 | Real Steam Deck / SteamOS validation | Pending |
 | Controller, touch, audio-device and suspend/resume testing | Pending on target hardware |

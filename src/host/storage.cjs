@@ -50,6 +50,34 @@ function loadBootstrap(directory) {
   if (!record || record.schemaVersion !== 1 || Object.keys(record).sort().join(',') !== 'entry,schemaVersion') throw failure('BOOTSTRAP_STORE_INVALID');
   return validateEntry(record.entry);
 }
+// Optional package application credential. This is separate from owner-private
+// user storage: a read-only AppImage file can legitimately be owned by root.
+function inspectBundledBootstrap(file) {
+  try {
+    const st = fs.lstatSync(file);
+    return st.isFile() && !st.isSymbolicLink() && st.nlink === 1 && st.size > 0 &&
+      st.size <= MAX_BOOTSTRAP && (st.mode & 0o022) === 0 ? 'present' : 'invalid';
+  } catch (error) { return error.code === 'ENOENT' ? 'absent' : 'invalid'; }
+}
+function loadBootstrapOrBundle(directory, bundledFile) {
+  const local = loadBootstrap(directory);
+  if (local !== null) return local;
+  const presence = inspectBundledBootstrap(bundledFile);
+  if (presence === 'absent') return null;
+  if (presence !== 'present') throw failure('BUNDLED_BOOTSTRAP_INVALID');
+  let source;
+  try {
+    const fd = fs.openSync(bundledFile, fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW);
+    try {
+      const st = fs.fstatSync(fd);
+      if (!st.isFile() || st.nlink !== 1 || st.size < 1 || st.size > MAX_BOOTSTRAP || (st.mode & 0o022)) throw failure('BUNDLED_BOOTSTRAP_INVALID');
+      source = fs.readFileSync(fd, 'utf8');
+    } finally { fs.closeSync(fd); }
+    const entry = parseBootstrap(source);
+    importBootstrap(directory, source);
+    return entry;
+  } catch { throw failure('BUNDLED_BOOTSTRAP_INVALID'); }
+}
 function loadIdentity(directory) {
   const file = path.join(directory, 'linux-device-id');
   let id;
@@ -61,4 +89,4 @@ function loadIdentity(directory) {
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(id)) throw failure('LOCAL_IDENTITY_INVALID');
   return id;
 }
-module.exports = { configDirectory, privateDirectory, readFile, writePrivate, importBootstrap, loadBootstrap, loadIdentity };
+module.exports = { configDirectory, privateDirectory, readFile, writePrivate, importBootstrap, loadBootstrap, inspectBundledBootstrap, loadBootstrapOrBundle, loadIdentity };

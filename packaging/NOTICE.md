@@ -1,8 +1,14 @@
 # Preview packaging
 
-The AppImage contains this project's public host and an unmodified Electron
-44.8.0 distribution. It contains no Spotify application bundle, web assets,
-bootstrap credential, pairing data, account, session or imported package.
+The default AppImage contains this project's public host and an unmodified
+Electron44.8.0 distribution. It contains no Spotify application bundle, web
+assets, bootstrap credential, pairing data, account, session or imported package.
+An explicitly requested private build can include a validated TV application
+bootstrap using `TV_BOOTSTRAP_FILE`. Its build-info marks `bootstrapIncluded:true`
+and `credentialFree:false`. Such an artifact contains private application
+authorization and must not be published publicly. It still includes no account
+session, browser cookies, user pairing data or profile. The bootstrap is staged
+only inside that private AppDir, never in the repository or source archive.
 
 Electron's MIT license and its complete Chromium third-party notices remain in
 `opt/electron/LICENSE` and `opt/electron/LICENSES.chromium.html`. The AppImage
