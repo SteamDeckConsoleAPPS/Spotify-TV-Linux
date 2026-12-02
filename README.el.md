@@ -1,78 +1,66 @@
 # Spotify TV για Linux
 
-**Πειραματική εφαρμογή Linux για το αυθεντικό TV interface του Spotify, με πλοήγηση από χειριστήριο και στόχο το Steam Deck.**
+**Το original TV interface του Spotify σε εφαρμογή Linux με πλοήγηση χειριστηρίου και στόχο το Steam Deck.**
 
-[English](README.md) · [Εγκατάσταση](docs/SETUP.md) · [Χειρισμός](docs/CONTROLS.md) · [Roadmap](docs/ROADMAP.md) · [Releases](https://github.com/SteamDeckConsoleAPPS/Spotify-TV-Linux/releases)
+[English](README.md) · [Εγκατάσταση](docs/SETUP.md) · [Χειρισμός](docs/CONTROLS.md) · [Έλεγχος player](docs/PLAYER-INITIALIZATION.md) · [Releases](https://github.com/SteamDeckConsoleAPPS/Spotify-TV-Linux/releases)
 
-![Η αυθεντική οθόνη υποδοχής του Spotify TV σε Linux](docs/screenshots/spotify-tv-welcome.png)
+![Original Spotify TV welcome screen σε Linux](docs/screenshots/spotify-tv-welcome.png)
 
-*Πραγματικό στιγμιότυπο από το μηχάνημα ανάπτυξης. Αποδεικνύει τη φόρτωση της οθόνης υποδοχής, όχι ολοκληρωμένη σύνδεση ή αναπαραγωγή μουσικής.*
+*Πραγματικό screenshot από προηγούμενη δοκιμή του TV interface σε Linux. Το τρέχον preview χρησιμοποιεί το δημόσιο VIDAA frontend του Spotify.*
 
-Το interface φορτώνεται δυναμικά από το Spotify. Το repository περιέχει την εφαρμογή Linux, την προσαρμογή της πλατφόρμας, τον χειρισμό, τους ελέγχους και το packaging. Δεν περιλαμβάνει αντίγραφο του frontend του Spotify ή στοιχεία εξουσιοδότησης τηλεόρασης.
+Το interface φορτώνεται δυναμικά από το Spotify. Ο δικός μας κώδικας παρέχει το παράθυρο Linux, το fullscreen, την πλοήγηση χειριστηρίου και την προετοιμασία του playback runtime. Δεν περιλαμβάνονται LG bootstrap, μυστικό εφαρμογής TV, λογαριασμός, cookies, user tokens ή αντίγραφο του Spotify frontend.
 
-## Σημερινή κατάσταση
+## Preview.2
 
-**0.1.0-preview.1 · Linux x86_64 · πειραματική έκδοση**
+**0.1.0-preview.2 · Linux x86_64 · πειραματική έκδοση**
 
-| Τμήμα | Τι έχει επιβεβαιωθεί |
-| --- | --- |
-| Αυθεντική οθόνη υποδοχής και οθόνη Connect | Εμφανίστηκαν στο Linux μηχάνημα ανάπτυξης |
-| Εφαρμογή Linux και ιδιωτική εισαγωγή bootstrap | Έχουν υλοποιηθεί |
-| Μετάφραση εισόδου από τυπικό χειριστήριο Xbox | Έχει υλοποιηθεί και ελεγχθεί με προσομοιωμένα χειριστήρια |
-| Σύνδεση μέσω QR/PIN | Επιβεβαιώθηκε στην ιδιωτική δοκιμή Linux |
-| Προσωπική αρχική και πραγματικός κατάλογος λογαριασμού | Φορτώθηκαν στην ίδια δοκιμή |
-| Διατήρηση σύνδεσης μετά από επανεκκίνηση της εφαρμογής | Επιβεβαιώθηκε στην ίδια δοκιμή |
-| Αναπαραγωγή μουσικής | Δεν έχει επιβεβαιωθεί |
-| Πραγματικό Steam Deck / SteamOS | Δεν έχει δοκιμαστεί ακόμη |
+- Ανοίγει απευθείας το original VIDAA TV frontend, χωρίς εισαγωγή bootstrap.
+- Χρησιμοποιεί Electron for Content Security (ECS) 44.10.1+wvcus αντί για stock Electron.
+- Προετοιμάζει το Widevine μέσω του επίσημου Component Updater του runtime πριν ανοίξει το απομακρυσμένο interface.
+- Διαχειρίζεται μία νέα εκκίνηση της εφαρμογής μετά την πρώτη εγκατάσταση component ή αλλαγή component/runtime.
+- Προσφέρει fullscreen, περιεχόμενο 16:9, πληκτρολόγιο και μετάφραση εισόδου standard χειριστηρίου.
+- Διατηρεί τη συνεδρία και τα components σε ιδιωτικό τοπικό χώρο.
 
-Τα παραπάνω αποτελέσματα λογαριασμού αφορούν την ιδιωτική συνεδρία ανάπτυξης. Το ιδιωτικό preview περιλαμβάνει το bootstrap της TV εφαρμογής, χωρίς προσωπική συνεδρία, cookies ή tokens χρήστη. Κάθε συσκευή συνδέεται με τον δικό της λογαριασμό.
+Στην παλαιότερη δοκιμή το stock runtime απέρριπτε την αρχικοποίηση Widevine. Ελεγχόμενη δοκιμή με ECS δέχθηκε το key system και δημιούργησε MediaKeys. **Αυτό δεν επιβεβαιώνει ακόμη αναπαραγωγή μουσικής.** Σύνδεση και προσωπικό Home είχαν εμφανιστεί στην προηγούμενη ιδιωτική δοκιμή· αυτές οι συνεδρίες δεν διανέμονται. Η πλήρης αναπαραγωγή και η δοκιμή σε πραγματικό Steam Deck/SteamOS παραμένουν ανοιχτές. Δες τα [ευρήματα και τους περιορισμούς](docs/PLAYER-INITIALIZATION.md).
 
-**Το ιδιωτικό AppImage ανοίγει απευθείας το Spotify TV**, με ενσωματωμένο bootstrap της εφαρμογής. Ο πηγαίος κώδικας δεν περιέχει αυτό το στοιχείο εξουσιοδότησης· τα συνηθισμένα builds από source υποστηρίζουν τοπική εισαγωγή.
-
-## Τι περιλαμβάνει
-
-- Τοπική οθόνη ρύθμισης για εισαγωγή bootstrap και άνοιγμα του αυθεντικού TV interface.
-- Προσαρμογή για Linux με τοπική ταυτότητα συστήματος και ξεχωριστή συνεδρία browser.
-- Εκκίνηση σε πλήρη οθόνη, διάταξη για τηλεόραση, πλοήγηση με πληκτρολόγιο και μετάφραση εισόδου από τυπικό χειριστήριο.
-- Προστασία από ήδη πατημένα κουμπιά, επανάληψη κατευθύνσεων και σωστή αποδέσμευση όταν χάνεται η εστίαση ή αποσυνδέεται το χειριστήριο.
-- Build AppImage για x86_64 και έλεγχο τοπικών πόρων χωρίς γραφικό περιβάλλον.
-
-Ο αυθεντικός TV player χρησιμοποιεί δική του συνεδρία και μηχανισμό αναπαραγωγής στον browser. Οι ξεχωριστοί adapters MPRIS, Soloist και καταλόγου που υπάρχουν στον κώδικα δεν αποτελούν αυτόματα τον player αυτού του interface. Περισσότερα στην [αρχιτεκτονική και τους περιορισμούς](docs/ARCHITECTURE.md).
-
-## Δοκιμή της προεπισκόπησης
-
-Κατέβασε το AppImage x86_64 από τα [Releases](https://github.com/SteamDeckConsoleAPPS/Spotify-TV-Linux/releases) και εκτέλεσε:
+## Εκτέλεση AppImage
 
 ```sh
-chmod +x Spotify-TV-Linux-0.1.0-preview.1-x86_64.AppImage
-./Spotify-TV-Linux-0.1.0-preview.1-x86_64.AppImage
+chmod +x Spotify-TV-Linux-0.1.0-preview.2-x86_64.AppImage
+./Spotify-TV-Linux-0.1.0-preview.2-x86_64.AppImage
 ```
 
-Το ιδιωτικό preview ανοίγει το αυθεντικό Spotify TV. Επίλεξε **Log in**, έπειτα **Log in with code**, και σκάναρε το QR ή ακολούθησε τις οδηγίες σύνδεσης. Η συνεδρία σου παραμένει στη συσκευή. Builds από source χωρίς ενσωματωμένο bootstrap εμφανίζουν την οθόνη εισαγωγής.
+Η πρώτη εκκίνηση χρειάζεται internet για το επίσημο playback component και μπορεί να επαναλάβει την εκκίνηση μία φορά. Έπειτα συνδέεσαι από τις επιλογές του Spotify με τον δικό σου λογαριασμό.
 
-Οι [οδηγίες εγκατάστασης](docs/SETUP.md) περιλαμβάνουν προσθήκη στο Steam, fullscreen, εκκίνηση χωρίς FUSE και έλεγχο πόρων. Το AppImage είναι εφαρμογή Linux και δεν χρησιμοποιεί Proton.
+Πρόσθεσε το AppImage ως **Non-Steam Game**, χωρίς Proton, και βάλε `--fullscreen` αν το θέλεις. Το Steam Gaming Mode ενεργοποιεί fullscreen αυτόματα. Χωρίς FUSE:
+
+```sh
+./Spotify-TV-Linux-0.1.0-preview.2-x86_64.AppImage --appimage-extract-and-run --fullscreen
+```
+
+Το Chromium sandbox παραμένει ενεργό. Οι απαιτήσεις και τα diagnostics περιγράφονται στον [οδηγό εγκατάστασης](docs/SETUP.md).
 
 ## Ανάπτυξη και build
+
+Χρειάζεται Node.js 22.12 ή νεότερο:
 
 ```sh
 npm ci
 npm test
+npm run test:packaging
 npm run check
 npm start
 npm run build:appimage
 ```
 
-Ο έλεγχος εξετάζει τους τοπικούς πόρους και το runtime χωρίς να διαβάζει bootstrap, να δημιουργεί προφίλ χρήστη ή να επικοινωνεί με το Spotify. Τα αυτοματοποιημένα tests καλύπτουν τον δικό μας κώδικα εφαρμογής, χειρισμού και adapters. Η επιτυχία τους δεν αποδεικνύει πρόσβαση λογαριασμού, λειτουργία DRM ή αναπαραγωγή σε πραγματική συσκευή.
+Η εξάρτηση ανάπτυξης δείχνει στην επίσημη έκδοση Castlabs ECS. Το `npm start` εκτελεί πρώτα το `install-electron` της έκδοσης, με έλεγχο checksums. Ο builder του AppImage ελέγχει ανεξάρτητα τα SHA-256 των runtime και εργαλείων. Τα παραγόμενα αρχεία γράφονται στο `dist/`.
 
-## Επόμενοι στόχοι
+Το `--check` ελέγχει τοπικούς πόρους χωρίς προφίλ, λήψη component ή σύνδεση στο Spotify. Τα tests δεν αποτελούν απόδειξη αναπαραγωγής, πρόσβασης λογαριασμού, ποιότητας ή συμβατότητας SteamOS.
 
-1. Δοκιμή μουσικής και ξεκάθαρος εντοπισμός σφαλμάτων εξουσιοδότησης, browser ή υπηρεσίας.
-2. Έλεγχος ολόκληρης της εισαγωγής και σύνδεσης από καθαρή εγκατάσταση του πακέτου.
-3. Δοκιμή AppImage, χειριστηρίου, ήχου και επαναφοράς από αναστολή σε πραγματικό SteamOS.
-4. Βελτίωση της προσαρμογής Linux με βάση την πραγματική συμπεριφορά του αυθεντικού interface.
+## Επόμενα βήματα
 
-Το Spotify μπορεί να αλλάξει το interface που σερβίρει χωρίς ενημέρωση της δικής μας εφαρμογής. Τότε ίσως χρειαστεί ενημέρωση του adapter. Το [roadmap](docs/ROADMAP.md) καταγράφει τι γνωρίζουμε και τι απομένει.
+Επιβεβαίωση πλήρους αναπαραγωγής, καθαρή εγκατάσταση σε Steam Deck και έλεγχος χειριστηρίου, συσκευών ήχου και suspend/resume. Το interface του Spotify μπορεί να αλλάξει ανεξάρτητα από το project.
 
 ## Άδεια και credits
 
-Ο δικός μας κώδικας διατίθεται με [άδεια MIT](LICENSE). Το [Electron](https://github.com/electron/electron) παρέχει το desktop runtime. Το απομακρυσμένο interface, η υπηρεσία και η επωνυμία Spotify ανήκουν στη Spotify AB. Ανεξάρτητο community project του [SteamDeckConsoleAPPS](https://github.com/SteamDeckConsoleAPPS).
+Ο δικός μας κώδικας έχει [άδεια MIT](LICENSE). Τα [Castlabs ECS](https://github.com/castlabs/electron-releases) και [Electron](https://github.com/electron/electron) παρέχουν το runtime. Το Widevine λαμβάνεται ξεχωριστά από την επίσημη υπηρεσία components. Το interface, η υπηρεσία και η επωνυμία Spotify ανήκουν στη Spotify AB. Ανεξάρτητο community project του [SteamDeckConsoleAPPS](https://github.com/SteamDeckConsoleAPPS).

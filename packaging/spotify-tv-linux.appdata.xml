@@ -6,7 +6,7 @@
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>MIT</project_license>
   <launchable type="desktop-id">spotify-tv-linux.desktop</launchable>
-  <description><p>Preview Linux host for an authorized, user-provided Spotify TV bootstrap. No account credentials or Spotify application assets are bundled.</p></description>
+  <description><p>Preview Linux host for Spotify's remotely served VIDAA TV interface with controller navigation. Playback components are prepared by the official runtime updater. No account credentials or Spotify application assets are bundled.</p></description>
   <url type="homepage">https://github.com/SteamDeckConsoleAPPS</url>
   <provides><binary>spotify-tv-linux</binary></provides>
 </component>

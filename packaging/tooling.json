@@ -1,9 +1,11 @@
 {
   "electron": {
-    "version": "44.8.0",
-    "filename": "electron-v44.8.0-linux-x64.zip",
-    "url": "https://github.com/electron/electron/releases/download/v44.8.0/electron-v44.8.0-linux-x64.zip",
-    "sha256": "926679355f8bf8d521fc6e1a2dc1c71f11cf176a3a1444f9afbd9e1cdfeddb11"
+    "distribution": "Electron for Content Security",
+    "version": "44.10.1+wvcus",
+    "electronVersion": "44.10.1",
+    "filename": "electron-v44.10.1+wvcus-linux-x64.zip",
+    "url": "https://github.com/castlabs/electron-releases/releases/download/v44.10.1%2Bwvcus/electron-v44.10.1%2Bwvcus-linux-x64.zip",
+    "sha256": "ee726ff1e8db21a1975b827063cb9d1f6fd024122d6ae07da4661451a00daa93"
   },
   "appimagetool": {
     "filename": "appimagetool-x86_64.AppImage",

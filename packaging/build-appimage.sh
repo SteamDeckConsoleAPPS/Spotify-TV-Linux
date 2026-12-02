@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+[[ ! ${TV_BOOTSTRAP_FILE+x} ]] || { echo 'PACKAGE_BOOTSTRAP_UNSUPPORTED: VIDAA builds do not accept an LG bootstrap.' >&2; exit 64; }
 [[ $(uname -m) == x86_64 ]] || { echo 'This preview builder requires Linux x86_64.' >&2; exit 64; }
 for tool in node curl python3 sha256sum tar xz readelf; do command -v "$tool" >/dev/null; done
 VERSION=$(node -p 'require(process.argv[1]).version' "$ROOT/package.json")
@@ -52,8 +53,8 @@ mkdir -p "$APPDIR/opt/electron" "$APPDIR/opt/spotify-tv" "$WORK/runtime-sources"
 # into a later package. The parent AppDir remains this build's private workspace.
 rmdir "$APPDIR/opt/spotify-tv"
 node "$ROOT/packaging/stage-app.cjs" "$APPDIR/opt/spotify-tv" "$REVISION"
-python3 - "$ELECTRON" "$APPDIR/opt/electron" <<'PY'
-import pathlib,sys,zipfile
+python3 - "$ELECTRON" "$APPDIR/opt/electron" "$ROOT/packaging/tooling.json" <<'PY'
+import json,pathlib,sys,zipfile
 archive,dest=pathlib.Path(sys.argv[1]),pathlib.Path(sys.argv[2])
 with zipfile.ZipFile(archive) as z:
     for member in z.infolist():
@@ -62,7 +63,8 @@ with zipfile.ZipFile(archive) as z:
     z.extractall(dest)
 for name in ['electron','chrome-sandbox','chrome_crashpad_handler']:
     (dest/name).chmod(0o755)
-if (dest/'version').read_text().strip()!='44.8.0': raise SystemExit('Unexpected Electron runtime version')
+expected=json.loads(pathlib.Path(sys.argv[3]).read_text())['electron']['version']
+if (dest/'version').read_text().strip()!=expected: raise SystemExit('Unexpected playback runtime version')
 # Keep Electron's unmodified default-app loader: it loads the explicit public
 # application directory passed by AppRun. Removing it breaks graphical startup
 # while an ELECTRON_RUN_AS_NODE headless check can still misleadingly pass.
@@ -110,7 +112,8 @@ glibc=sorted({tuple(map(int,v.split('.'))) for v in re.findall(r'GLIBC_(\d+(?:\.
 needed=subprocess.check_output(['readelf','-d',str(binary)],text=True)
 libraries=sorted(set(re.findall(r'\(NEEDED\).*?\[(.*?)\]',needed)))
 data={'version':sys.argv[2],'sourceRevision':sys.argv[3],'architecture':'x86_64',
- 'electronVersion':tooling['electron']['version'],'tooling':tooling,
+ 'electronVersion':tooling['electron']['electronVersion'],'runtimeDistribution':tooling['electron']['distribution'],
+ 'runtimeVersion':tooling['electron']['version'],'tooling':tooling,
  'minimumBinaryGlibc':'.'.join(map(str,glibc[-1])) if glibc else None,
  'hostLibraries':libraries,'originalWebAssetsIncluded':False,
  'steamDeckTested':False,'playbackVerified':False,'sandboxDisabledByDefault':False}
@@ -124,7 +127,7 @@ chmod 755 "$TOOL" "$RUNTIME"
 (cd "$WORK/tool" && "$TOOL" --appimage-extract >/dev/null)
 # Normalize inputs; SOURCE_DATE_EPOCH can be the source commit's timestamp.
 find "$APPDIR" -exec touch -h -d "@$EPOCH" {} +
-ARCH=x86_64 VERSION="$VERSION" "$WORK/tool/squashfs-root/AppRun" \
+env -u SOURCE_DATE_EPOCH ARCH=x86_64 VERSION="$VERSION" "$WORK/tool/squashfs-root/AppRun" \
   --runtime-file "$RUNTIME" --comp zstd \
   --mksquashfs-opt -processors --mksquashfs-opt 2 \
   --mksquashfs-opt -mkfs-time --mksquashfs-opt "$EPOCH" \
@@ -134,10 +137,4 @@ tar --sort=name --mtime="@$EPOCH" --owner=0 --group=0 --numeric-owner \
   -C "$WORK/runtime-sources" -c . | xz -T2 -3 > "$DIST/$NAME-runtime-sources.tar.xz"
 cp "$APPDIR/opt/spotify-tv/build-info.json" "$DIST/$NAME-build-info.json"
 (cd "$DIST" && sha256sum "$NAME.AppImage" "$NAME-runtime-sources.tar.xz" "$NAME-build-info.json" > "$NAME-SHA256SUMS")
-# A bootstrap-containing artifact is private and is not included in the source
-# archive. Never log the input's path or authorization value.
-if [[ -n ${TV_BOOTSTRAP_FILE:-} ]]; then
-    chmod 600 "$DIST/$NAME.AppImage" "$DIST/$NAME-build-info.json" "$DIST/$NAME-SHA256SUMS"
-    chmod 700 "$DIST/$NAME.AppImage"
-fi
 printf 'AppDir: %s\nAppImage: %s\n' "$APPDIR" "$DIST/$NAME.AppImage"

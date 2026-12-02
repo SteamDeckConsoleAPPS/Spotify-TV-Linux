@@ -1,19 +1,20 @@
 {
   "name": "spotify-tv-linux",
-  "version": "0.1.0-preview.1",
+  "version": "0.1.0-preview.2",
   "private": true,
   "license": "MIT",
   "description": "Independent Spotify TV and controller interface for Linux",
   "main": "src/host/main.cjs",
   "engines": {
-    "node": ">=22"
+    "node": ">=22.12"
   },
   "repository": {
     "type": "git",
     "url": "https://github.com/SteamDeckConsoleAPPS/Spotify-TV-Linux.git"
   },
   "scripts": {
-    "start": "electron .",
+    "prestart": "install-electron",
+    "start": "node packaging/run-source.cjs",
     "check": "node src/host/main.cjs --check",
     "test": "node --test test/*.test.cjs",
     "test:packaging": "node --test packaging/test/*.test.cjs",
@@ -24,6 +25,6 @@
     "ws": "8.23.1"
   },
   "devDependencies": {
-    "electron": "44.8.0"
+    "electron": "github:castlabs/electron-releases#v44.10.1+wvcus"
   }
 }

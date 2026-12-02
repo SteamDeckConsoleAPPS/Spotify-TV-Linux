@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const cp = require('node:child_process');
-const { APP_FILES, SOURCE_FILES, readBootstrap, stageApp } = require('../stage-app.cjs');
+const { APP_FILES, SOURCE_FILES, stageApp } = require('../stage-app.cjs');
 const ROOT = path.resolve(__dirname, '../..');
 
 function fixture(t) {
@@ -16,6 +16,7 @@ function fixture(t) {
   fs.copyFileSync(path.join(ROOT, 'packaging/AppRun'), path.join(appdir, 'AppRun'));
   fs.chmodSync(path.join(appdir, 'AppRun'), 0o755);
   fs.writeFileSync(electron, '#!/bin/sh\nprintf "node=%s\\n" "${ELECTRON_RUN_AS_NODE:-0}"\nprintf "arg=%s\\n" "$@"\nif [ "${FAKE_ERROR:-0}" = 1 ]; then echo "No usable sandbox!" >&2; exit 42; fi\n', { mode: 0o755 });
+  fs.appendFileSync(electron, 'if [ -n "${FAKE_RESTART:-}" ]; then\n count=0\n if [ -f "$HOME/restart-count" ]; then read -r count < "$HOME/restart-count"; fi\n count=$((count + 1))\n printf "%s\\n" "$count" > "$HOME/restart-count"\n if [ "$FAKE_RESTART" = always ] || [ "$count" -eq 1 ]; then exit 75; fi\nfi\n');
   const state = path.join(root, 'state');
   function run(args = [], extra = {}) {
     const env = { PATH: process.env.PATH, HOME: root, XDG_STATE_HOME: state, ...extra };
@@ -84,7 +85,7 @@ test('actual staged host resolves its require graph and every setup resource wit
   });
   assert.equal(out.status, 0, out.stderr);
   const result = JSON.parse(out.stdout);
-  assert.equal(result.code, 'HOST_FILES_READY'); assert.equal(result.credentialBundled, false);
+  assert.equal(result.code, 'HOST_FILES_READY'); assert.equal(result.credentialRequired, false); assert.equal(result.frontend,'vidaa');
   assert.ok(result.files.every(file => file.present));
   assert.equal(fs.existsSync(path.join(root, 'config')), false);
   const actual = [];
@@ -95,37 +96,36 @@ test('actual staged host resolves its require graph and every setup resource wit
   collect(destination);
   assert.deepEqual(actual.sort(), [...APP_FILES, 'package.json', 'package-manifest.json'].sort());
 });
-test('explicit private bootstrap staging canonicalizes only authorized frontend startup and reports truthful artifact metadata', t => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'spotify-private-package-'));
-  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-  const input = path.join(root, 'authorized.html'), dest = path.join(root, 'private-app');
-  const url = 'https://api-partner.spotify.com/tvapp?platform=webos4plus#synthetic-test-authorization';
-  fs.writeFileSync(input, `<p>not copied</p><script>location.href='${url}';</script><script>throw new Error('never execute')</script>`, { mode: 0o600 });
-  const manifest = stageApp({ destination: dest, bootstrapFile: input });
-  const staged = fs.readFileSync(path.join(dest, 'bundled-bootstrap.html'), 'utf8');
-  assert.equal(staged, `<script>location.href='${url}';</script>\n`);
-  assert.equal(manifest.credentialFree, false); assert.equal(manifest.bootstrapIncluded, true);
-  assert.equal(manifest.containsAccountSession, false);
-  assert.ok(manifest.files.find(file => file.path === 'bundled-bootstrap.html'));
-  assert.ok(SOURCE_FILES.every(file => !file.endsWith('bundled-bootstrap.html')));
-  assert.doesNotMatch(JSON.stringify(manifest), /synthetic-test-authorization|authorized\.html|not copied/);
-});
-test('private bootstrap input rejects links, directories, foreign frontends and oversized files without exposing input details', t => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'spotify-private-input-'));
-  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-  const input = path.join(root, 'private-name.html'), link = path.join(root, 'link');
-  fs.writeFileSync(input, '<script>location.href="https://example.com/#private-test-value";</script>');
-  fs.symlinkSync(input, link);
-  for (const filename of [input, link, root, 'relative.html']) {
-    assert.throws(() => readBootstrap(ROOT, filename), error => error.message === 'PACKAGE_BOOTSTRAP_INVALID');
-  }
-  fs.writeFileSync(input, 'x'.repeat(4097));
-  assert.throws(() => readBootstrap(ROOT, input), /^Error: PACKAGE_BOOTSTRAP_INVALID$/);
-});
-test('invalid optional bootstrap fails before creating a partial staged application', t => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'spotify-private-invalid-'));
+test('VIDAA staging rejects legacy bootstrap options instead of bundling credentials', t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'spotify-no-bootstrap-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const destination = path.join(root, 'not-created');
-  assert.throws(() => stageApp({ destination, bootstrapFile: path.join(root, 'absent') }), /PACKAGE_BOOTSTRAP_INVALID/);
+  assert.throws(() => stageApp({ destination, bootstrapFile: '/private/not-read.html' }), /PACKAGE_BOOTSTRAP_UNSUPPORTED/);
   assert.equal(fs.existsSync(destination), false);
+  assert.ok(SOURCE_FILES.every(file => !file.includes('bundled-bootstrap')));
+});
+test('AppRun keeps the parent alive for exactly one component-triggered process restart', t => {
+  const f=fixture(t),out=f.run(['--fullscreen'],{DISPLAY:':1',FAKE_RESTART:'once'});
+  assert.equal(out.status,0);assert.equal((out.stdout.match(/^node=/gm)||[]).length,2);
+  assert.equal(fs.readFileSync(path.join(f.root,'restart-count'),'utf8').trim(),'2');
+  assert.equal((out.stdout.match(/^arg=--fullscreen$/gm)||[]).length,2);
+  assert.doesNotMatch(out.stdout,/--no-sandbox/);
+});
+test('AppRun never loops indefinitely when two consecutive children request restart', t => {
+  const f=fixture(t),out=f.run([],{DISPLAY:':1',FAKE_RESTART:'always'});
+  assert.equal(out.status,75);assert.equal((out.stdout.match(/^node=/gm)||[]).length,2);
+  assert.match(out.stderr,/SPOTIFY_TV_COMPONENT_RESTART_LIMIT/);
+});
+test('Steam-style SIGTERM is forwarded to the owned runtime and AppRun waits for it', async t => {
+  const f=fixture(t),runtime=path.join(f.appdir,'opt/electron/electron');
+  fs.writeFileSync(runtime,'#!/usr/bin/env node\nconst fs=require("node:fs"),path=require("node:path");\nfs.writeFileSync(path.join(process.env.HOME,"child-pid"),String(process.pid));\nprocess.on("SIGTERM",()=>{fs.writeFileSync(path.join(process.env.HOME,"child-stopped"),"yes");process.exit(0);});\nsetInterval(()=>{},1000);\n',{mode:0o755});
+  const child=cp.spawn(path.join(f.appdir,'AppRun'),[],{env:{PATH:process.env.PATH,HOME:f.root,XDG_STATE_HOME:f.state,DISPLAY:':1'},stdio:'ignore'});
+  let runtimePid;
+  t.after(()=>{try{child.kill('SIGKILL');}catch{}if(runtimePid){try{process.kill(runtimePid,'SIGKILL');}catch{}}});
+  const closed=new Promise(resolve=>child.once('exit',(code,signal)=>resolve({code,signal})));
+  const started=Date.now();while(!fs.existsSync(path.join(f.root,'child-pid'))){assert.ok(Date.now()-started<3000,'owned runtime must start');await new Promise(r=>setTimeout(r,10));}
+  runtimePid=Number(fs.readFileSync(path.join(f.root,'child-pid'),'utf8'));
+  child.kill('SIGTERM');let timer;const result=await Promise.race([closed,new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('owned shutdown timed out')),3000);})]);clearTimeout(timer);
+  assert.equal(result.code,143);assert.equal(fs.readFileSync(path.join(f.root,'child-stopped'),'utf8'),'yes');
+  assert.throws(()=>process.kill(runtimePid,0),error=>error.code==='ESRCH');runtimePid=null;
 });
