@@ -64,3 +64,15 @@ npm run build:appimage
 ## Άδεια και credits
 
 Ο δικός μας κώδικας έχει [άδεια MIT](LICENSE). Τα [Castlabs ECS](https://github.com/castlabs/electron-releases) και [Electron](https://github.com/electron/electron) παρέχουν το runtime. Το Widevine λαμβάνεται ξεχωριστά από την επίσημη υπηρεσία components. Το interface, η υπηρεσία και η επωνυμία Spotify ανήκουν στη Spotify AB. Ανεξάρτητο community project του [SteamDeckConsoleAPPS](https://github.com/SteamDeckConsoleAPPS).
+
+<!-- screenshots:start -->
+
+## Εικόνες εφαρμογής
+
+<table>
+<tr><td width="50%"><img src="docs/screenshots/spotify-tv-welcome.png" alt="Η αυθεντική οθόνη υποδοχής του Spotify TV." width="480" /><br />Η αυθεντική οθόνη υποδοχής του Spotify TV.</td><td width="50%"><img src="docs/screenshots/spotify-tv-home-focused.png" alt="Αρχική Spotify TV με επιλογή καλλιτέχνη· δεν πρόκειται για ανοιχτή σελίδα άλμπουμ." width="480" /><br />Αρχική Spotify TV με επιλογή καλλιτέχνη· δεν πρόκειται για ανοιχτή σελίδα άλμπουμ.</td></tr>
+<tr><td width="50%"><img src="docs/screenshots/spotify-tv-home-device-status.png" alt="Αρχική Spotify TV με ένδειξη συσκευής αναπαραγωγής· η εικόνα μόνη της δεν αποδεικνύει τοπική έξοδο ήχου." width="480" /><br />Αρχική Spotify TV με ένδειξη συσκευής αναπαραγωγής· η εικόνα μόνη της δεν αποδεικνύει τοπική έξοδο ήχου.</td></tr>
+</table>
+
+<!-- screenshots:end -->
+

@@ -64,3 +64,15 @@ Verify complete music playback, test a fresh AppImage on Steam Deck, and validat
 ## License and credits
 
 Owned integration code is [MIT licensed](LICENSE). [Castlabs ECS](https://github.com/castlabs/electron-releases) and [Electron](https://github.com/electron/electron) provide the desktop/media runtime. Widevine is obtained separately through the official runtime component service. Spotify's interface, service and branding remain the property of Spotify AB. Independent community project by [SteamDeckConsoleAPPS](https://github.com/SteamDeckConsoleAPPS).
+
+<!-- screenshots:start -->
+
+## Screenshots
+
+<table>
+<tr><td width="50%"><img src="docs/screenshots/spotify-tv-welcome.png" alt="Original Spotify TV welcome screen." width="480" /><br />Original Spotify TV welcome screen.</td><td width="50%"><img src="docs/screenshots/spotify-tv-home-focused.png" alt="Spotify TV home with an artist tile focused; this is not an opened album page." width="480" /><br />Spotify TV home with an artist tile focused; this is not an opened album page.</td></tr>
+<tr><td width="50%"><img src="docs/screenshots/spotify-tv-home-device-status.png" alt="Spotify TV home showing a playing-device indicator; the image alone does not establish local audio output." width="480" /><br />Spotify TV home showing a playing-device indicator; the image alone does not establish local audio output.</td></tr>
+</table>
+
+<!-- screenshots:end -->
+
