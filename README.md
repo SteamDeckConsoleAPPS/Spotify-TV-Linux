@@ -1,48 +1,50 @@
 # Spotify TV for Linux
 
-**Spotify's original TV interface in a controller-friendly Linux host, targeting Steam Deck.**
+Spotify’s original TV interface in a Linux host for music listening from the couch.
 
-[Ελληνικά](README.el.md) · [Setup](docs/SETUP.md) · [Controls](docs/CONTROLS.md) · [Playback investigation](docs/PLAYER-INITIALIZATION.md) · [Releases](https://github.com/SteamDeckConsoleAPPS/Spotify-TV-Linux/releases)
+**Working preview.** The current integration opens Spotify’s public VIDAA frontend with the playback runtime prepared before sign-in. Music playback and device compatibility should be rechecked with each packaged preview.
 
-![Original Spotify TV welcome screen on Linux](docs/screenshots/spotify-tv-welcome.png)
+[Ελληνικά](README.el.md) · [All apps](https://github.com/SteamDeckConsoleAPPS) · [Releases](https://github.com/SteamDeckConsoleAPPS/Spotify-TV-Linux/releases)
 
-*An actual earlier Linux TV-interface capture. The current preview uses Spotify's public VIDAA frontend.*
+<!-- release-status:start -->
+**AppImage:** [Download a preview from Releases](https://github.com/SteamDeckConsoleAPPS/Spotify-TV-Linux/releases). The published preview targets Linux x86_64; check the version and SHA-256 checksums before testing.
+<!-- release-status:end -->
 
-The interface loads dynamically from Spotify. This project supplies the Linux window, fullscreen layout, controller translation and playback-runtime preparation. No LG bootstrap, TV application secret, account, cookies, user token or Spotify frontend bundle is included.
+## Features
 
-## Preview.2
+- Original dynamically served VIDAA TV interface; no imported LG bootstrap.
+- Electron for Content Security runtime and normal native playback-component preparation.
+- Private persistent session and one genuine process restart when component registration requires it.
+- Fullscreen launch, proportional 16:9 layout, keyboard navigation and standard-controller translation.
+- No shipped account, cookies, user token or TV application secret.
 
-**0.1.0-preview.2 · Linux x86_64 · experimental**
+## Screenshots
 
-- Opens the original VIDAA TV frontend directly, without importing a bootstrap.
-- Uses Electron for Content Security (ECS) 44.10.1+wvcus instead of stock Electron.
-- Prepares Widevine through the runtime's official Component Updater before opening the remote interface.
-- Handles one Linux process restart after first component installation or a component/runtime update.
-- Provides fullscreen launch, a 16:9 interface, keyboard navigation and standard-controller translation.
-- Keeps its browser session and component state in private local storage.
+<table>
+<tr><td width="50%"><img src="docs/screenshots/spotify-tv-welcome.png" alt="Original Spotify TV welcome — earlier Linux capture." width="480" /><br />Original Spotify TV welcome — earlier Linux capture.</td><td width="50%"><img src="docs/screenshots/spotify-tv-home-focused.png" alt="Original Spotify TV Home and focus state." width="480" /><br />Original Spotify TV Home and focus state.</td></tr>
+<tr><td width="50%"><img src="docs/screenshots/spotify-tv-home-device-status.png" alt="Original Spotify TV Home and device status." width="480" /><br />Original Spotify TV Home and device status.</td></tr>
+</table>
 
-The earlier stock-runtime trial rejected Widevine initialization. A controlled ECS trial accepted the key system and created MediaKeys. **This is not yet a verified music-playback result.** Account sign-in and personalized Home were observed in the earlier private development trial; those sessions are not shipped. Complete music playback and Steam Deck/SteamOS hardware validation remain open. See the [recorded evidence and limits](docs/PLAYER-INITIALIZATION.md).
+## Try on Steam Deck / Linux
 
-## Run the AppImage
+When a verified AppImage asset is available, make it executable and open it once in Desktop Mode. Add it to Steam as a native Linux non-Steam game, **without Proton**. Use the provider's ordinary sign-in screens. First setup needs internet access; some playback runtimes request one restart.
 
-```sh
-chmod +x Spotify-TV-Linux-0.1.0-preview.2-x86_64.AppImage
-./Spotify-TV-Linux-0.1.0-preview.2-x86_64.AppImage
-```
+If FUSE is unavailable, `--appimage-extract-and-run` is the fallback for supporting AppImages. Keep sandboxing enabled. Each app, build and handheld needs its own physical-device test; a development-PC playback result is a separate milestone.
 
-The first run needs internet access to prepare the official playback component and may restart once. Then sign in using the options shown by Spotify. Nothing from the development account is inherited.
+## Controls
 
-Add the AppImage as a **Non-Steam Game**, leave Proton disabled, and use `--fullscreen` if desired. Steam Gaming Mode enables fullscreen automatically. On systems without FUSE:
+D-pad / left stick → arrows · A → Enter · B → Back where supported · F11 → fullscreen. Physical-controller behavior remains app/build dependent.
 
-```sh
-./Spotify-TV-Linux-0.1.0-preview.2-x86_64.AppImage --appimage-extract-and-run --fullscreen
-```
+## Validation and limits
 
-The Chromium sandbox stays enabled. See [setup](docs/SETUP.md) for requirements and startup diagnostics.
+The gallery contains earlier TV-interface captures; the current preview uses the public VIDAA entry. Earlier runtime checks verified playback-component initialization. End-to-end music playback should be checked again after a fresh installation; those initialization checks alone do not measure audible output. Fresh-install playback, physical Deck controls, audio-device switching and suspend/resume remain validation targets.
 
-## Develop and build
+[Setup](docs/SETUP.md) · [Controls](docs/CONTROLS.md) · [Architecture](docs/ARCHITECTURE.md) · [Playback investigation](docs/PLAYER-INITIALIZATION.md) · [Roadmap](docs/ROADMAP.md)
 
-Use Node.js 22.12 or newer:
+<details>
+<summary>Source development</summary>
+
+Use Node.js 22.12 or newer.
 
 ```sh
 npm ci
@@ -53,26 +55,10 @@ npm start
 npm run build:appimage
 ```
 
-The development dependency resolves the official Castlabs ECS release. `npm start` runs its checksum-aware `install-electron` tool first, then the source launcher. The AppImage builder separately verifies its pinned ECS archive and packaging-tool SHA-256 values. Build outputs are written to `dist/`.
+The launcher and builder verify their pinned runtime inputs. `--check` opens no window, creates no profile and makes no service request.
 
-`--check` validates local resources without creating a profile, downloading a component or contacting Spotify. Unit and packaging tests exercise owned code and controlled fixtures; they do not prove account access, DRM authorization, playback quality or SteamOS compatibility.
-
-## Next
-
-Verify complete music playback, test a fresh AppImage on Steam Deck, and validate controller navigation, audio devices and suspend/resume. Spotify can change its remotely supplied interface independently of this project.
+</details>
 
 ## License and credits
 
 Owned integration code is [MIT licensed](LICENSE). [Castlabs ECS](https://github.com/castlabs/electron-releases) and [Electron](https://github.com/electron/electron) provide the desktop/media runtime. Widevine is obtained separately through the official runtime component service. Spotify's interface, service and branding remain the property of Spotify AB. Independent community project by [SteamDeckConsoleAPPS](https://github.com/SteamDeckConsoleAPPS).
-
-<!-- screenshots:start -->
-
-## Screenshots
-
-<table>
-<tr><td width="50%"><img src="docs/screenshots/spotify-tv-welcome.png" alt="Original Spotify TV welcome screen." width="480" /><br />Original Spotify TV welcome screen.</td><td width="50%"><img src="docs/screenshots/spotify-tv-home-focused.png" alt="Spotify TV home with an artist tile focused; this is not an opened album page." width="480" /><br />Spotify TV home with an artist tile focused; this is not an opened album page.</td></tr>
-<tr><td width="50%"><img src="docs/screenshots/spotify-tv-home-device-status.png" alt="Spotify TV home showing a playing-device indicator; the image alone does not establish local audio output." width="480" /><br />Spotify TV home showing a playing-device indicator; the image alone does not establish local audio output.</td></tr>
-</table>
-
-<!-- screenshots:end -->
-
